@@ -317,9 +317,12 @@ button:active { transform: scale(.95); }
   border: 1px dashed rgba(99,102,241,.6);
   border-radius: 16px; padding: 16px;
   margin-top: 14px; color: #a5b4fc;
-  font-size: .85rem; display: none;
+  font-size: .85rem;
+  display: none; /* shown via JS after room created */
   animation: pulse-border 2.5s ease infinite;
 }
+
+#roomInfo.visible { display: block; }
 
 .code-row {
   display: flex; align-items: center; justify-content: center;
@@ -865,7 +868,15 @@ button:active { transform: scale(.95); }
           </div>
         </div>
       </div>
-    </div>
+
+      <!-- Waiting for opponent indicator -->
+      <div id="waitingMsg" style="display:none; align-items:center; justify-content:center; gap:12px; padding:16px 0; color:var(--muted); font-size:.9rem; font-weight:600;">
+        <div class="waiting-anim" style="width:32px;height:32px;">
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        </div>
+        Waiting for your friend to join…
+      </div>
+    </div><!-- end hostTab -->
 
     <!-- JOIN TAB -->
     <div class="tab-content" id="joinTab">
@@ -1134,7 +1145,18 @@ function backToMenu() {
   hideOverlay();
   gameMode = null; gameActive = false;
   scores = { X: 0, O: 0 }; mySymbol = ''; room = '';
-  hide('roomInfo'); hide('howToJoin');
+  // Reset online lobby UI
+  document.getElementById('roomInfo').style.display = 'none';
+  document.getElementById('joinLinkWrap').style.display = 'none';
+  document.getElementById('howToJoin').style.display = 'none';
+  document.getElementById('waitingMsg').style.display = 'none';
+  document.getElementById('roomCode').textContent = '';
+  document.getElementById('inlineCode').textContent = '------';
+  document.getElementById('roomInput').value = '';
+  // Reset status bar inline styles
+  const bar = document.getElementById('statusBar');
+  bar.style.borderRadius=''; bar.style.minWidth=''; bar.style.padding='';
+  bar.textContent = '—'; bar.className = '';
   showSection('modeSelect');
 }
 
@@ -1321,7 +1343,8 @@ function handleOnlineMove(pos) {
 }
 
 function getJoinLink() {
-  const code = document.getElementById('roomCode').textContent;
+  // Use the room variable directly — more reliable than reading DOM text
+  const code = room || document.getElementById('roomCode').textContent;
   return `${window.location.origin}/join/${code}`;
 }
 
@@ -1369,7 +1392,18 @@ function playAgain() {
     document.getElementById('playerBadge').innerHTML=`Turn: <span class="symbol-x">✗ X</span>`;
     setStatus('✗ X goes first!','your-turn'); setActiveScore('X');
   } else if (gameMode === 'online') {
-    clearBoard(); socket.emit('join', { room });
+    // Room is gone after game_over — go back to lobby to create/join fresh
+    gameMode = null; gameActive = false; mySymbol = ''; room = '';
+    document.getElementById('roomInfo').style.display = 'none';
+    document.getElementById('joinLinkWrap').style.display = 'none';
+    document.getElementById('howToJoin').style.display = 'none';
+    document.getElementById('waitingMsg').style.display = 'none';
+    document.getElementById('roomCode').textContent = '';
+    document.getElementById('inlineCode').textContent = '------';
+    const bar = document.getElementById('statusBar');
+    bar.style.borderRadius=''; bar.style.minWidth=''; bar.style.padding='';
+    showSection('onlineLobby');
+    switchTab('host');
   }
 }
 
@@ -1385,21 +1419,35 @@ function checkWinner(board, player) {
 // ═══════════════════════════════════════════════════════
 socket.on('room_created', (data) => {
   room = data.room;
-  document.getElementById('roomInput').value  = room;
+
+  // Populate the code display
   document.getElementById('roomCode').textContent = room;
   document.getElementById('inlineCode').textContent = room;
+
+  // Build the join link now that `room` is set
   const link = getJoinLink();
   const linkEl = document.getElementById('joinLink');
-  linkEl.href = link; linkEl.textContent = link;
-  show('joinLinkWrap'); show('roomInfo'); show('howToJoin');
+  linkEl.href = link;
+  linkEl.textContent = link;
+
+  // Show the link box and how-to guide
+  document.getElementById('roomInfo').style.display = 'block';
+  document.getElementById('joinLinkWrap').style.display = 'block';
+  document.getElementById('howToJoin').style.display = 'block';
+
+  // Stay on the lobby — host waits here until friend joins
+  // Switch to host tab so the link is visible
+  switchTab('host');
+  showSection('onlineLobby');
+
   showToast('Room created! Share the link 🎉', '#10b981');
 });
 
 socket.on('player_assigned', (data) => {
   mySymbol = data.symbol;
   room = room || AUTO_JOIN_ROOM;
-  gameMode = 'online'; gameActive = true;
-  scores = { X: 0, O: 0 };
+  gameMode = 'online';
+  gameActive = false; // not active until both players present (update event starts it)
 
   document.getElementById('modeBadge').textContent = '🌐 Online';
   document.getElementById('playerBadge').innerHTML = mySymbol === 'X'
@@ -1407,31 +1455,51 @@ socket.on('player_assigned', (data) => {
     : `You: <span class="symbol-o">○ O</span>`;
   document.getElementById('labelX').textContent = mySymbol === 'X' ? 'You (X)' : 'Opponent';
   document.getElementById('labelO').textContent = mySymbol === 'O' ? 'You (O)' : 'Opponent';
-  updateScoreUI(); clearBoard(); hideOverlay();
-  showSection('game');
+  updateScoreUI();
 
-  // Show spinner while waiting
-  const bar = document.getElementById('statusBar');
-  bar.innerHTML = `
-    <div class="waiting-screen">
-      <div class="waiting-anim">
-        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
-      </div>
-      <div>⏳ Waiting for opponent…</div>
-    </div>`;
-  bar.className = 'waiting';
-  bar.style.borderRadius = '16px';
-  bar.style.minWidth = 'unset';
-  bar.style.padding = '12px';
+  if (mySymbol === 'X') {
+    // Host — stay in lobby, show "waiting for opponent" below the link box
+    document.getElementById('waitingMsg').style.display = 'flex';
+  } else {
+    // Guest (Player O) — go straight to the game board
+    clearBoard(); hideOverlay();
+    showSection('game');
+    const bar = document.getElementById('statusBar');
+    bar.innerHTML = `
+      <div class="waiting-screen">
+        <div class="waiting-anim">
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        </div>
+        <div>⏳ Waiting for game to start…</div>
+      </div>`;
+    bar.className = 'waiting';
+    bar.style.borderRadius = '16px';
+    bar.style.minWidth = 'unset';
+    bar.style.padding = '12px';
+  }
 });
 
 socket.on('update', (data) => {
   if (data.room) room = data.room;
-  // Reset status bar to normal style
+
+  // Both players are now connected — move everyone to the game board
+  if (gameMode === 'online' && document.getElementById('game').style.display !== 'block') {
+    clearBoard(); hideOverlay();
+    showSection('game');
+    scores = { X: 0, O: 0 };
+    updateScoreUI();
+    document.getElementById('waitingMsg').style.display = 'none';
+    showToast('Opponent joined! Game starting 🎮', '#10b981');
+  }
+
+  gameActive = true;
+
+  // Reset status bar inline styles
   const bar = document.getElementById('statusBar');
   bar.style.borderRadius = '';
   bar.style.minWidth = '';
   bar.style.padding = '';
+
   renderBoard(data.board);
   if (data.turn === mySymbol) {
     setStatus('🎯 Your turn!', 'your-turn');
@@ -1461,17 +1529,27 @@ socket.on('game_over', (data) => {
 });
 
 socket.on('room_full',  () => showToast('Room is full! (2 players max)'));
-socket.on('status',     (data) => {
+socket.on('status', (data) => {
+  // If we're in the game, show in status bar; otherwise show toast
   const bar = document.getElementById('statusBar');
   bar.style.borderRadius=''; bar.style.minWidth=''; bar.style.padding='';
-  setStatus(data.message, '');
+  if (document.getElementById('game').style.display === 'block') {
+    setStatus(data.message, '');
+  }
   if (data.message.toLowerCase().includes('not found'))
     showToast('Room not found — check the code!', '#f59e0b');
-  if (data.message.toLowerCase().includes('disconnected'))
+  if (data.message.toLowerCase().includes('disconnected')) {
     showToast('Opponent disconnected 😢', '#f59e0b');
+    // Go back to lobby after disconnect
+    setTimeout(() => backToMenu(), 2000);
+  }
+  if (data.message.toLowerCase().includes('valid room'))
+    showToast('Please enter a room code', '#f59e0b');
 });
 socket.on('disconnect', () => showToast('Connection lost. Reconnecting…', '#f59e0b'));
-socket.on('connect',    () => { if (room && mySymbol) showToast('Reconnected! ✓', '#10b981'); });
+socket.on('connect', () => {
+  if (room && mySymbol && gameMode === 'online') showToast('Reconnected! ✓', '#10b981');
+});
 </script>
 </body>
 </html>
