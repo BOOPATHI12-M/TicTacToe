@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: tic-tac-toe
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 app:app
