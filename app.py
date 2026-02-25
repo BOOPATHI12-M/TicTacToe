@@ -84,6 +84,27 @@ body::before {
   animation: bgShift 12s ease-in-out infinite alternate;
 }
 
+/* Aurora sweep layer */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(99,102,241,.06) 50%,
+    rgba(236,72,153,.06) 55%,
+    transparent 65%
+  );
+  background-size: 300% 300%;
+  pointer-events: none; z-index: 0;
+  animation: auroraSweep 8s ease-in-out infinite;
+}
+
+@keyframes auroraSweep {
+  0%,100% { background-position: 0% 50%; opacity: .5; }
+  50%      { background-position: 100% 50%; opacity: 1; }
+}
+
 /* Floating particles */
 .particle {
   position: fixed;
@@ -544,39 +565,15 @@ button:active { transform: scale(.95); }
   transition: border-color .3s, box-shadow .3s, transform .3s;
 }
 
-.score-box.active-x { border-color: var(--pink); box-shadow: 0 0 16px rgba(244,114,182,.25); transform: scale(1.04); }
-.score-box.active-o { border-color: var(--blue); box-shadow: 0 0 16px rgba(96,165,250,.25); transform: scale(1.04); }
-
 .score-box .slabel { font-size: clamp(.6rem, 2vw, .7rem); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
 .score-box .sval   { font-size: clamp(1.4rem, 5.5vw, 1.8rem); font-weight: 900; transition: all .3s; }
 .score-box.x-box .sval { color: var(--pink); }
 .score-box.o-box .sval { color: var(--blue); }
-
-.score-box.score-bump .sval { animation: scoreBump .4s cubic-bezier(.36,.07,.19,.97); }
-
-@keyframes scoreBump {
-  0%  { transform: scale(1); }
-  40% { transform: scale(1.5); }
-  70% { transform: scale(.9); }
-  100%{ transform: scale(1); }
-}
+.score-box.score-bump .sval { animation: scoreBump .45s cubic-bezier(.36,.07,.19,.97); }
 
 .score-vs { color: var(--muted); font-size: .82rem; font-weight: 800; }
 
-/* ── BOARD ── */
-#board {
-  display: grid;
-  grid-template-columns: repeat(3, var(--cell-size));
-  gap: clamp(8px, 2.5vw, 12px);
-  justify-content: center;
-  margin: 0 auto 14px;
-  animation: boardEntrance .5s ease both;
-}
-
-@keyframes boardEntrance {
-  from { opacity: 0; transform: scale(.85) rotate(-3deg); }
-  to   { opacity: 1; transform: none; }
-}
+/* board styles moved to animations block above */
 
 .cell {
   width: var(--cell-size); height: var(--cell-size);
@@ -618,60 +615,9 @@ button:active { transform: scale(.95); }
 .cell.taken   { cursor: default; }
 .cell.blocked { cursor: not-allowed; }
 
-.cell.x { color: var(--pink); border-color: var(--pink); animation: cellPop .38s cubic-bezier(.36,.07,.19,.97); box-shadow: 0 4px 14px rgba(244,114,182,.3); }
-.cell.o { color: var(--blue); border-color: var(--blue); animation: cellPop .38s cubic-bezier(.36,.07,.19,.97); box-shadow: 0 4px 14px rgba(96,165,250,.3); }
+/* cell.x, cell.o, cell.win, cellPop, winPulse moved to animations block */
 
-@keyframes cellPop {
-  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
-  55%  { transform: scale(1.25) rotate(6deg); }
-  75%  { transform: scale(.9) rotate(-3deg); }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-.cell.win {
-  animation: winPulse .55s ease infinite alternate;
-  z-index: 2;
-}
-.cell.x.win { background: rgba(244,114,182,.2); box-shadow: 0 0 24px rgba(244,114,182,.6), 0 0 48px rgba(244,114,182,.2); }
-.cell.o.win { background: rgba(96,165,250,.2);  box-shadow: 0 0 24px rgba(96,165,250,.6),  0 0 48px rgba(96,165,250,.2); }
-
-@keyframes winPulse {
-  from { transform: scale(1) rotate(0deg); }
-  to   { transform: scale(1.1) rotate(2deg); }
-}
-
-/* ── STATUS BAR ── */
-#statusBar {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 50px; padding: 10px 24px;
-  display: inline-block;
-  font-size: clamp(.85rem, 3.5vw, 1rem); font-weight: 700;
-  min-width: clamp(160px, 60vw, 220px);
-  transition: all .3s;
-  animation: statusIn .3s ease;
-}
-
-@keyframes statusIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
-}
-
-#statusBar.your-turn {
-  border-color: var(--indigo);
-  background: rgba(99,102,241,.18);
-  animation: statusPulse 1.5s ease infinite;
-  color: #a5b4fc;
-}
-
-#statusBar.waiting { animation: waitingPulse 1.5s ease infinite; color: var(--muted); }
-#statusBar.thinking { color: var(--amber); border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.08); }
-
-@keyframes statusPulse {
-  0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.5); }
-  50%      { box-shadow: 0 0 0 10px rgba(99,102,241,0); }
-}
-
-@keyframes waitingPulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+/* statusBar, scoreBump, trophyBounce, overlayPop defined in animations block */
 
 /* ── WIN OVERLAY ── */
 #overlay {
@@ -819,6 +765,291 @@ button:active { transform: scale(.95); }
 @keyframes pulse-border {
   0%,100% { border-color: rgba(99,102,241,.6); }
   50%      { border-color: rgba(167,139,250,.9); box-shadow: 0 0 16px rgba(99,102,241,.2); }
+}
+
+/* ── NEW: Board entrance with perspective tilt ── */
+@keyframes boardTilt {
+  0%   { opacity:0; transform: perspective(600px) rotateX(25deg) scale(.85); }
+  60%  { transform: perspective(600px) rotateX(-4deg) scale(1.02); }
+  100% { opacity:1; transform: perspective(600px) rotateX(0deg) scale(1); }
+}
+
+/* ── NEW: Cell shimmer sweep on hover ── */
+.cell::after {
+  content: '';
+  position: absolute;
+  top: -100%; left: -60%;
+  width: 40%; height: 300%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.18), transparent);
+  transform: skewX(-15deg);
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
+}
+@media (hover:hover) {
+  .cell:hover:not(.taken):not(.blocked)::after {
+    animation: shimmerSweep .5s ease forwards;
+  }
+}
+
+@keyframes shimmerSweep {
+  0%   { opacity: 1; left: -60%; }
+  100% { opacity: 0; left: 140%; }
+}
+
+/* ── NEW: X draw-in with stroke animation ── */
+.cell.x {
+  color: var(--pink); border-color: var(--pink);
+  animation: cellPopX .42s cubic-bezier(.36,.07,.19,.97) both;
+  box-shadow: 0 4px 14px rgba(244,114,182,.3);
+}
+
+.cell.o {
+  color: var(--blue); border-color: var(--blue);
+  animation: cellPopO .42s cubic-bezier(.36,.07,.19,.97) both;
+  box-shadow: 0 4px 14px rgba(96,165,250,.3);
+}
+
+@keyframes cellPopX {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 0; filter: blur(4px); }
+  50%  { transform: scale(1.3) rotate(8deg);  filter: blur(0); }
+  75%  { transform: scale(.88) rotate(-3deg); }
+  100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+}
+
+@keyframes cellPopO {
+  0%   { transform: scale(0); opacity: 0; filter: blur(6px); }
+  55%  { transform: scale(1.28); }
+  80%  { transform: scale(.9); }
+  100% { transform: scale(1); opacity: 1; filter: blur(0); }
+}
+
+/* ── NEW: Win shockwave ── */
+.cell.win {
+  animation: winPulse .55s ease infinite alternate;
+  z-index: 2;
+}
+.cell.x.win {
+  background: rgba(244,114,182,.2);
+  box-shadow: 0 0 24px rgba(244,114,182,.6), 0 0 48px rgba(244,114,182,.2);
+}
+.cell.o.win {
+  background: rgba(96,165,250,.2);
+  box-shadow: 0 0 24px rgba(96,165,250,.6), 0 0 48px rgba(96,165,250,.2);
+}
+
+@keyframes winPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.1) rotate(1deg); }
+}
+
+/* Shockwave ring that expands from win cells */
+.shockwave {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 50;
+  animation: shockwaveExpand .7s ease-out forwards;
+}
+
+@keyframes shockwaveExpand {
+  0%   { width: 20px; height: 20px; margin: -10px; opacity: .9; border-width: 4px; }
+  100% { width: 200px; height: 200px; margin: -100px; opacity: 0; border-width: 1px; }
+}
+
+/* ── NEW: Turn-switch flash on whole board ── */
+@keyframes boardFlash {
+  0%,100% { filter: brightness(1); }
+  50%      { filter: brightness(1.35) saturate(1.4); }
+}
+
+/* ── NEW: Neon grid lines that pulse ── */
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  gap: clamp(8px, 2.5vw, 12px);
+  justify-content: center;
+  margin: 0 auto 14px;
+  animation: boardTilt .65s cubic-bezier(.22,.68,0,1.1) both;
+  position: relative;
+}
+
+/* Grid neon cross-lines overlay */
+#board::before, #board::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(99,102,241,.25), transparent);
+  pointer-events: none;
+  border-radius: 2px;
+  animation: gridLinePulse 3s ease-in-out infinite;
+}
+
+#board::before {
+  width: 100%; height: 2px;
+  top: calc(var(--cell-size) + clamp(8px,2.5vw,12px) / 2);
+  left: 0;
+}
+
+#board::after {
+  width: 2px; height: 100%;
+  left: calc(var(--cell-size) + clamp(8px,2.5vw,12px) / 2);
+  top: 0;
+  background: linear-gradient(180deg, transparent, rgba(99,102,241,.25), transparent);
+}
+
+@keyframes gridLinePulse {
+  0%,100% { opacity: .4; }
+  50%      { opacity: 1; box-shadow: 0 0 8px rgba(99,102,241,.5); }
+}
+
+/* ── NEW: Mode card sparkle on hover ── */
+.mode-card { position: relative; overflow: hidden; }
+.mode-card::after {
+  content: '✦';
+  position: absolute;
+  font-size: .7rem;
+  color: rgba(255,255,255,.0);
+  top: 8px; right: 10px;
+  transition: all .3s;
+}
+@media (hover:hover) {
+  .mode-card:hover::after {
+    color: rgba(255,255,255,.5);
+    animation: sparkleSpin 1s ease infinite;
+  }
+}
+
+@keyframes sparkleSpin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.4); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* ── NEW: Score box pulse on active turn ── */
+.score-box.active-x {
+  border-color: var(--pink);
+  box-shadow: 0 0 16px rgba(244,114,182,.25);
+  transform: scale(1.04);
+  animation: scoreActivePulse 1.2s ease-in-out infinite;
+}
+.score-box.active-o {
+  border-color: var(--blue);
+  box-shadow: 0 0 16px rgba(96,165,250,.25);
+  transform: scale(1.04);
+  animation: scoreActivePulseBlue 1.2s ease-in-out infinite;
+}
+
+@keyframes scoreActivePulse {
+  0%,100% { box-shadow: 0 0 10px rgba(244,114,182,.25); }
+  50%      { box-shadow: 0 0 25px rgba(244,114,182,.55); }
+}
+
+@keyframes scoreActivePulseBlue {
+  0%,100% { box-shadow: 0 0 10px rgba(96,165,250,.25); }
+  50%      { box-shadow: 0 0 25px rgba(96,165,250,.55); }
+}
+
+/* ── NEW: Player badge glow when it's your turn ── */
+.player-badge.my-turn {
+  border-color: var(--indigo);
+  background: rgba(99,102,241,.18);
+  animation: badgeGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes badgeGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(99,102,241,0); }
+}
+
+/* ── NEW: Status bar slide-replace animation ── */
+#statusBar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 50px; padding: 10px 24px;
+  display: inline-block;
+  font-size: clamp(.85rem, 3.5vw, 1rem); font-weight: 700;
+  min-width: clamp(160px, 60vw, 220px);
+  transition: all .3s;
+}
+
+#statusBar.your-turn {
+  border-color: var(--indigo);
+  background: rgba(99,102,241,.18);
+  animation: statusPulse 1.5s ease infinite;
+  color: #a5b4fc;
+}
+
+#statusBar.waiting { animation: waitingPulse 1.5s ease infinite; color: var(--muted); }
+#statusBar.thinking { color: var(--amber); border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.08); }
+
+@keyframes statusPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.5); }
+  50%      { box-shadow: 0 0 0 10px rgba(99,102,241,0); }
+}
+@keyframes waitingPulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+/* ── NEW: Button ripple press ── */
+.btn-create, .btn-join, .diff-btn {
+  transition: all .18s, box-shadow .2s;
+}
+.btn-create:active  { transform: scale(.95); box-shadow: 0 0 0 4px rgba(99,102,241,.3) !important; }
+.btn-join:active    { transform: scale(.95); box-shadow: 0 0 0 4px rgba(14,165,233,.3) !important; }
+.diff-btn:active    { transform: scale(.93); }
+
+/* ── NEW: Overlay title shimmer ── */
+.overlay-box h2 {
+  font-size: clamp(1.5rem,6.5vw,2rem);
+  margin-bottom: 8px; font-weight: 900;
+  background: linear-gradient(90deg, white 20%, #818cf8 50%, #ec4899 65%, white 80%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: textShimmer 2.5s linear infinite .3s;
+}
+
+@keyframes textShimmer {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* ── NEW: Confetti physics variation ── */
+@keyframes confettiFall {
+  0%   { transform: translateY(-10px) rotate(0deg) translateX(0); opacity: 1; }
+  25%  { transform: translateY(25vh) rotate(180deg) translateX(var(--sway, 20px)); }
+  75%  { transform: translateY(75vh) rotate(540deg) translateX(calc(var(--sway, 20px) * -1)); }
+  100% { transform: translateY(105vh) rotate(720deg) translateX(0); opacity: 0; }
+}
+
+/* ── NEW: Room code glow ── */
+@keyframes codeGlow {
+  from { text-shadow: 0 0 8px rgba(129,140,248,.4); }
+  to   { text-shadow: 0 0 24px rgba(129,140,248,1), 0 0 48px rgba(129,140,248,.4), 0 0 2px white; }
+}
+
+/* ── NEW: Score bump with color flash ── */
+@keyframes scoreBump {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.7); filter: brightness(1.5); }
+  60%  { transform: scale(.88); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* ── NEW: Trophy spin on win ── */
+@keyframes trophyBounce {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+  40%  { transform: scale(1.4) rotate(15deg); }
+  65%  { transform: scale(.85) rotate(-8deg); }
+  80%  { transform: scale(1.1) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ── NEW: Header letter-by-letter entrance ── */
+h1 span.letter {
+  display: inline-block;
+  animation: letterDrop .5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes letterDrop {
+  from { opacity:0; transform: translateY(-20px) rotate(-8deg); }
+  to   { opacity:1; transform: none; }
 }
 
 /* ── RESPONSIVE ── */
@@ -1066,13 +1297,16 @@ function hide(id)     { document.getElementById(id).style.display = 'none';  }
 
 function setStatus(msg, cls) {
   const bar = document.getElementById('statusBar');
-  if (typeof msg === 'string') {
-    bar.textContent = msg;
-  }
+  if (typeof msg === 'string') bar.textContent = msg;
+  const wasYourTurn = bar.className.includes('your-turn');
   bar.className = cls || '';
   bar.style.animation = 'none';
-  bar.offsetHeight; // reflow to restart animation
+  bar.offsetHeight;
   bar.style.animation = '';
+  // Flash board and glow badge on your-turn
+  const isYourTurn = cls === 'your-turn';
+  if (isYourTurn && !wasYourTurn && gameActive) flashBoard();
+  setPlayerBadgeGlow(isYourTurn);
 }
 
 function setThinkingStatus() {
@@ -1100,9 +1334,15 @@ function clearBoard() {
 
 function highlightWin(board, winner) {
   const cells = document.querySelectorAll('.cell');
+  const color = winner === 'X' ? '#f472b6' : '#60a5fa';
   WIN_COMBOS.forEach(combo => {
-    if (combo.every(i => board[i] === winner))
-      combo.forEach(i => cells[i].classList.add('win'));
+    if (combo.every(i => board[i] === winner)) {
+      combo.forEach((i, idx) => {
+        cells[i].classList.add('win');
+        // Staggered shockwaves
+        setTimeout(() => triggerShockwave(i, color), idx * 120);
+      });
+    }
   });
 }
 
@@ -1112,6 +1352,40 @@ function triggerRipple(pos) {
   c.classList.add('ripple');
   setTimeout(() => { c.classList.remove('ripple'); c.classList.add('ripple-end'); }, 300);
   setTimeout(() => c.classList.remove('ripple-end'), 600);
+}
+
+// Shockwave ring that bursts from each win cell
+function triggerShockwave(pos, color) {
+  const cells = document.querySelectorAll('.cell');
+  const c = cells[pos];
+  const rect = c.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top  + rect.height / 2;
+  const sw = document.createElement('div');
+  sw.className = 'shockwave';
+  sw.style.cssText = `
+    left:${cx}px; top:${cy}px;
+    border: 3px solid ${color};
+    position: fixed;
+  `;
+  document.body.appendChild(sw);
+  setTimeout(() => sw.remove(), 800);
+}
+
+// Flash the board on turn switch
+function flashBoard() {
+  const b = document.getElementById('board');
+  b.style.animation = 'none';
+  b.offsetHeight;
+  b.style.animation = 'boardFlash .35s ease';
+  setTimeout(() => b.style.animation = '', 400);
+}
+
+// Glow badge when it's your turn
+function setPlayerBadgeGlow(isMyTurn) {
+  const badge = document.getElementById('playerBadge');
+  if (isMyTurn) badge.classList.add('my-turn');
+  else badge.classList.remove('my-turn');
 }
 
 function updateScoreUI() {
@@ -1154,23 +1428,34 @@ function showToast(msg, color = '#ef4444') {
 // ═══════════════════════════════════════════════════════
 function spawnConfetti() {
   const colors = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#f87171'];
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 65; i++) {
     const c = document.createElement('div');
     c.className = 'confetti';
+    const sway = (Math.random() - 0.5) * 120;
     c.style.cssText = `
       left: ${Math.random()*100}vw;
       background: ${colors[Math.floor(Math.random()*colors.length)]};
-      width: ${5+Math.random()*8}px;
-      height: ${5+Math.random()*8}px;
+      width: ${5+Math.random()*9}px;
+      height: ${5+Math.random()*9}px;
       border-radius: ${Math.random()>.5 ? '50%' : '2px'};
-      --dur: ${1.5+Math.random()*2.5}s;
-      --delay: ${Math.random()*.8}s;
+      --dur: ${1.6+Math.random()*2.8}s;
+      --delay: ${Math.random()*.9}s;
+      --sway: ${sway}px;
       top: 0;
     `;
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 4000);
+    setTimeout(() => c.remove(), 4500);
   }
 }
+
+// Animate h1 letters one by one
+(function animateTitle() {
+  const h1 = document.querySelector('h1');
+  const text = h1.textContent;
+  h1.innerHTML = [...text].map((ch, i) =>
+    ch === ' ' ? ' ' : `<span class="letter" style="animation-delay:${i * 0.06}s">${ch}</span>`
+  ).join('');
+})();
 
 // ═══════════════════════════════════════════════════════
 //  NAVIGATION
