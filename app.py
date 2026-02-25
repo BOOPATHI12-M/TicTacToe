@@ -318,11 +318,8 @@ button:active { transform: scale(.95); }
   border-radius: 16px; padding: 16px;
   margin-top: 14px; color: #a5b4fc;
   font-size: .85rem;
-  display: none; /* shown via JS after room created */
   animation: pulse-border 2.5s ease infinite;
 }
-
-#roomInfo.visible { display: block; }
 
 .code-row {
   display: flex; align-items: center; justify-content: center;
@@ -353,8 +350,7 @@ button:active { transform: scale(.95); }
 }
 .btn-share-btn { display: none; }
 
-#joinLinkWrap { display: none; margin-top: 10px; word-break: break-all; }
-#joinLink { color: #818cf8; font-size: .72rem; text-decoration: underline; opacity: .8; }
+/* joinLinkWrap and joinLink styled inline in HTML */
 
 /* ── HOW TO JOIN GUIDE ── */
 .how-to-join {
@@ -436,6 +432,73 @@ button:active { transform: scale(.95); }
 
 .tab-content { display: none; }
 .tab-content.active { display: block; }
+
+/* ── IN-GAME ROOM BAR ── */
+#gameRoomBar {
+  margin-bottom: 10px;
+  animation: fadeDown .4s ease both;
+}
+
+.game-room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(99,102,241,.1);
+  border: 1px solid rgba(99,102,241,.35);
+  border-radius: 14px;
+  padding: 8px 14px;
+  gap: 10px;
+}
+
+.grb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grb-label {
+  font-size: .72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.grb-code {
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #818cf8;
+  animation: codeGlow 2s ease-in-out infinite alternate;
+}
+
+.grb-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.grb-btn {
+  background: rgba(99,102,241,.2);
+  color: #818cf8;
+  border: 1px solid rgba(99,102,241,.4);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: .78rem;
+  font-weight: 700;
+  min-height: 34px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+@media (hover:hover) {
+  .grb-btn:hover { background: rgba(99,102,241,.35); transform: scale(1.05); }
+}
+
+.grb-btn:active { transform: scale(.95); }
 
 /* ── GAME AREA ── */
 #game { display: none; animation: fadeUp .5s ease both; }
@@ -834,40 +897,19 @@ button:active { transform: scale(.95); }
     <div class="tab-content active" id="hostTab">
       <button class="btn-create" onclick="createRoom()">✨ Create New Room</button>
 
-      <div id="roomInfo">
-        <div style="font-size:.82rem; color:#94a3b8; margin-bottom:4px;">📋 Share this link with your friend:</div>
+      <div id="roomInfo" style="display:none;">
+        <div style="font-size:.82rem; color:#94a3b8; margin-bottom:4px;">📋 Share this with your friend:</div>
         <div class="code-row">
           <span class="code" id="roomCode"></span>
           <button class="btn-copy" onclick="copyLink()">🔗 Copy Link</button>
           <button class="btn-share-btn" id="btnShare" onclick="shareLink()">📤 Share</button>
         </div>
-        <div id="joinLinkWrap">
-          <a id="joinLink" href="#" target="_blank"></a>
+        <div id="joinLinkWrap" style="display:none; margin-top:10px; word-break:break-all;">
+          <a id="joinLink" href="#" target="_blank" style="color:#818cf8; font-size:.72rem; text-decoration:underline; opacity:.8;"></a>
         </div>
       </div>
 
-      <!-- HOW TO JOIN — shown after room created -->
-      <div class="how-to-join" id="howToJoin" style="display:none;">
-        <h3>📖 How your friend joins</h3>
-        <div class="step-list">
-          <div class="step">
-            <div class="step-num">1</div>
-            <div class="step-text">Send them the <strong>link</strong> — tap <span class="tag">🔗 Copy Link</span> above and paste it anywhere (WhatsApp, iMessage, etc.)</div>
-          </div>
-          <div class="step">
-            <div class="step-num">2</div>
-            <div class="step-text">They open the link in their browser — it takes them <strong>straight to the game</strong>, no app needed</div>
-          </div>
-          <div class="step">
-            <div class="step-num">3</div>
-            <div class="step-text">Or they go to <strong>Online → Join a Room</strong> and type in the room code <span class="tag" id="inlineCode">------</span></div>
-          </div>
-          <div class="step">
-            <div class="step-num">4</div>
-            <div class="step-text">Once they join, the game starts <strong>automatically</strong> 🎮</div>
-          </div>
-        </div>
-      </div>
+      <div id="howToJoin" style="display:none;"></div>
 
       <!-- Waiting for opponent indicator -->
       <div id="waitingMsg" style="display:none; align-items:center; justify-content:center; gap:12px; padding:16px 0; color:var(--muted); font-size:.9rem; font-weight:600;">
@@ -880,24 +922,6 @@ button:active { transform: scale(.95); }
 
     <!-- JOIN TAB -->
     <div class="tab-content" id="joinTab">
-      <div class="how-to-join" style="margin-bottom:16px; display:block;">
-        <h3>📖 How to join a room</h3>
-        <div class="step-list">
-          <div class="step">
-            <div class="step-num">1</div>
-            <div class="step-text">Ask your friend to tap <strong>Host a Room</strong> and create a room</div>
-          </div>
-          <div class="step">
-            <div class="step-num">2</div>
-            <div class="step-text">They send you a <strong>link</strong> — tap it to join instantly, OR type the room code below</div>
-          </div>
-          <div class="step">
-            <div class="step-num">3</div>
-            <div class="step-text">Enter the <strong>6-character code</strong> exactly as shown and tap <span class="tag">Join</span></div>
-          </div>
-        </div>
-      </div>
-
       <div class="input-row">
         <input id="roomInput" placeholder="e.g. AB3X9Z" maxlength="6"
                autocomplete="off" autocorrect="off" spellcheck="false">
@@ -914,6 +938,23 @@ button:active { transform: scale(.95); }
       <button class="btn-home" onclick="backToMenu()">🏠</button>
       <div class="player-badge" id="playerBadge">—</div>
       <div class="mode-badge"   id="modeBadge">—</div>
+    </div>
+
+    <!-- In-game room code + share bar (online only) -->
+    <div id="gameRoomBar" style="display:none;">
+      <div class="game-room-bar">
+        <div class="grb-left">
+          <span class="grb-label">Room</span>
+          <span class="grb-code" id="gameRoomCode">——</span>
+        </div>
+        <div class="grb-actions">
+          <button class="grb-btn" onclick="copyGameLink()" title="Copy invite link">🔗 Copy Link</button>
+          <button class="grb-btn grb-share" id="grbShare" onclick="shareGameLink()" title="Share" style="display:none;">📤</button>
+        </div>
+      </div>
+      <div id="gameRoomLink" style="display:none; text-align:center; padding: 4px 0 6px; font-size:.7rem;">
+        <a id="gameRoomLinkA" href="#" target="_blank" style="color:#818cf8; text-decoration:underline; word-break:break-all; opacity:.8;"></a>
+      </div>
     </div>
 
     <div class="scoreboard">
@@ -1153,6 +1194,7 @@ function backToMenu() {
   document.getElementById('roomCode').textContent = '';
   document.getElementById('inlineCode').textContent = '------';
   document.getElementById('roomInput').value = '';
+  hideGameRoomBar();
   // Reset status bar inline styles
   const bar = document.getElementById('statusBar');
   bar.style.borderRadius=''; bar.style.minWidth=''; bar.style.padding='';
@@ -1380,6 +1422,38 @@ function joinRoom() {
   socket.emit('join', { room: code });
 }
 
+function copyGameLink() {
+  const link = `${window.location.origin}/join/${room}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link)
+      .then(() => showToast('Link copied! ✓', '#10b981'))
+      .catch(() => fallbackCopy(link));
+  } else fallbackCopy(link);
+}
+
+function shareGameLink() {
+  navigator.share?.({
+    title: 'Join my Tic Tac Toe!',
+    text: `Room: ${room}`,
+    url: `${window.location.origin}/join/${room}`
+  }).catch(() => {});
+}
+
+function showGameRoomBar() {
+  if (!room) return;
+  const link = `${window.location.origin}/join/${room}`;
+  document.getElementById('gameRoomCode').textContent = room;
+  const a = document.getElementById('gameRoomLinkA');
+  a.href = link; a.textContent = link;
+  document.getElementById('gameRoomLink').style.display = 'block';
+  if (navigator.share) document.getElementById('grbShare').style.display = 'inline-flex';
+  document.getElementById('gameRoomBar').style.display = 'block';
+}
+
+function hideGameRoomBar() {
+  document.getElementById('gameRoomBar').style.display = 'none';
+}
+
 // ── Play Again ──
 function playAgain() {
   hideOverlay();
@@ -1400,6 +1474,7 @@ function playAgain() {
     document.getElementById('waitingMsg').style.display = 'none';
     document.getElementById('roomCode').textContent = '';
     document.getElementById('inlineCode').textContent = '------';
+    hideGameRoomBar();
     const bar = document.getElementById('statusBar');
     bar.style.borderRadius=''; bar.style.minWidth=''; bar.style.padding='';
     showSection('onlineLobby');
@@ -1420,27 +1495,24 @@ function checkWinner(board, player) {
 socket.on('room_created', (data) => {
   room = data.room;
 
-  // Populate the code display
+  // Set the room code text
   document.getElementById('roomCode').textContent = room;
-  document.getElementById('inlineCode').textContent = room;
 
-  // Build the join link now that `room` is set
-  const link = getJoinLink();
+  // Build and set the join link
+  const link = `${window.location.origin}/join/${room}`;
   const linkEl = document.getElementById('joinLink');
   linkEl.href = link;
   linkEl.textContent = link;
 
-  // Show the link box and how-to guide
+  // Show the info box and link
   document.getElementById('roomInfo').style.display = 'block';
   document.getElementById('joinLinkWrap').style.display = 'block';
-  document.getElementById('howToJoin').style.display = 'block';
 
-  // Stay on the lobby — host waits here until friend joins
-  // Switch to host tab so the link is visible
+  // Stay on lobby, make sure host tab is active
   switchTab('host');
   showSection('onlineLobby');
 
-  showToast('Room created! Share the link 🎉', '#10b981');
+  showToast('Room created! 🎉 Share the link', '#10b981');
 });
 
 socket.on('player_assigned', (data) => {
@@ -1489,6 +1561,7 @@ socket.on('update', (data) => {
     scores = { X: 0, O: 0 };
     updateScoreUI();
     document.getElementById('waitingMsg').style.display = 'none';
+    showGameRoomBar();
     showToast('Opponent joined! Game starting 🎮', '#10b981');
   }
 
